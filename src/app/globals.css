@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+:root {
+  --emerald-obsidian: #052319;
+  --emerald-deep: #093525;
+  --emerald-heritage: #0b4b34;
+  --brass-antique: #c8a15a;
+  --brass-light: #e2c890;
+  --terracotta: #b86842;
+  --ivory: #faf8f3;
+  --parchment: #f2ece0;
+  --border-stone: #ddd3bf;
+  --ink: #1a231f;
+  --ink-muted: #526059;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--ivory);
+  color: var(--ink);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[dir="rtl"] body {
+  font-family: "Cairo", system-ui, sans-serif;
+}
+
+.font-serif-display {
+  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+}
+
+html[dir="rtl"] .font-serif-display {
+  font-family: "Cairo", system-ui, sans-serif;
+}
+
+/* Classical architectural grid texture for light ivory sections */
+.bg-classical-grid {
+  background-image:
+    linear-gradient(to right, rgba(11, 75, 52, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 75, 52, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Deep emerald architectural pattern */
+.bg-emerald-grid {
+  background-image:
+    linear-gradient(to right, rgba(200, 161, 90, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(200, 161, 90, 0.055) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/* 3D Perspective helpers */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+/* Classical brass double frame accent */
+.brass-hairline {
+  background: linear-gradient(90deg, transparent 0%, #c8a15a 25%, #e2c890 50%, #c8a15a 75%, transparent 100%);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #052319;
+}
+::-webkit-scrollbar-thumb {
+  background: #0b4b34;
+  border-radius: 4px;
+  border: 1px solid #c8a15a33;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #c8a15a;
+}
+
+@keyframes slowFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-slow-float {
+  animation: slowFloat 6s ease-in-out infinite;
+}
