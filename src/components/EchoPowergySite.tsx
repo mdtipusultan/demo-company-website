@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState, useMemo } from "react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Building2,
@@ -24,9 +23,9 @@ import {
   Upload,
   Send,
   MessageCircle,
-  Lock,
   Sparkles,
   ChevronRight,
+  Move3d,
 } from "lucide-react";
 import {
   COMPANY_INFO,
@@ -38,21 +37,22 @@ import {
   type Lang,
   type ServiceItem,
 } from "@/lib/content";
-import { addQuote, addCandidate } from "@/lib/store";
 import TiltCard3D from "./TiltCard3D";
 import { ClassicalReveal, BrassDivider, AnimatedCounter, CLASSICAL_EASE } from "./ClassicalMotion";
 
 const DohaSkyline3D = dynamic(() => import("./DohaSkyline3D"), {
   ssr: false,
   loading: () => (
-    <div className="absolute inset-0 bg-gradient-to-br from-[#052319] via-[#093827] to-[#041a12]" />
+    <div className="flex h-full w-full items-center justify-center rounded-sm border border-[#C8A15A]/30 bg-[#06281c]">
+      <span className="text-xs tracking-[0.2em] text-[#E2C890] uppercase">Loading 3D Skyline...</span>
+    </div>
   ),
 });
 
 const AmbientMonolith3D = dynamic(() => import("./AmbientMonolith3D"), {
   ssr: false,
   loading: () => (
-    <div className="h-[340px] w-full rounded-sm border border-[#C8A15A]/30 bg-[#052319]" />
+    <div className="h-[400px] w-full rounded-sm border border-[#C8A15A]/30 bg-[#052319]" />
   ),
 });
 
@@ -93,7 +93,7 @@ export default function EchoPowergySite() {
     location: "Doha, Qatar",
     message: "",
   });
-  const [quoteDone, setQuoteDone] = useState<string | null>(null);
+  const [quoteDone, setQuoteDone] = useState<{ waUrl: string; mailUrl: string; company: string } | null>(null);
 
   // Careers CV Form State
   const [cvForm, setCvForm] = useState({
@@ -107,7 +107,7 @@ export default function EchoPowergySite() {
     cvFileName: "",
     notes: "",
   });
-  const [cvDone, setCvDone] = useState<string | null>(null);
+  const [cvDone, setCvDone] = useState<{ waUrl: string; mailUrl: string; name: string } | null>(null);
 
   const isRTL = lang === "ar";
 
@@ -143,39 +143,51 @@ export default function EchoPowergySite() {
 
   const handleQuoteSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const created = addQuote(quoteForm);
-    setQuoteDone(created.id);
-    setQuoteForm({
-      companyName: "",
-      contactName: "",
-      email: "",
-      phone: "",
-      category: "Skilled Workforce",
-      roleDetail: "",
-      headcount: "10",
-      location: "Doha, Qatar",
-      message: "",
-    });
+    const summary = [
+      `New Quotation Inquiry — ECHOPOWERGY`,
+      `Company: ${quoteForm.companyName}`,
+      `Contact: ${quoteForm.contactName}`,
+      `Email: ${quoteForm.email}`,
+      `Phone: ${quoteForm.phone}`,
+      `Category: ${quoteForm.category}`,
+      quoteForm.roleDetail ? `Role/Scope: ${quoteForm.roleDetail}` : "",
+      `Headcount: ${quoteForm.headcount}`,
+      `Location: ${quoteForm.location}`,
+      quoteForm.message ? `Brief: ${quoteForm.message}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    const waUrl = `https://wa.me/${COMPANY_INFO.whatsapp}?text=${encodeURIComponent(summary)}`;
+    const mailUrl = `mailto:${COMPANY_INFO.email}?subject=${encodeURIComponent(
+      `Quotation Request — ${quoteForm.companyName}`
+    )}&body=${encodeURIComponent(summary)}`;
+
+    setQuoteDone({ waUrl, mailUrl, company: quoteForm.companyName });
   };
 
   const handleCvSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const created = addCandidate({
-      ...cvForm,
-      cvFileName: cvForm.cvFileName || "Candidate_Resume.pdf",
-    });
-    setCvDone(created.id);
-    setCvForm({
-      fullName: "",
-      email: "",
-      phone: "",
-      category: "Skilled Workforce",
-      trade: "",
-      experienceYears: "",
-      nationality: "",
-      cvFileName: "",
-      notes: "",
-    });
+    const summary = [
+      `New Job Application — ECHOPOWERGY`,
+      `Name: ${cvForm.fullName}`,
+      `Email: ${cvForm.email}`,
+      `Phone: ${cvForm.phone}`,
+      `Category: ${cvForm.category}`,
+      `Trade/Position: ${cvForm.trade}`,
+      cvForm.experienceYears ? `Experience: ${cvForm.experienceYears} yrs` : "",
+      cvForm.nationality ? `Nationality: ${cvForm.nationality}` : "",
+      cvForm.cvFileName ? `Attached CV: ${cvForm.cvFileName}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    const waUrl = `https://wa.me/${COMPANY_INFO.whatsapp}?text=${encodeURIComponent(summary)}`;
+    const mailUrl = `mailto:${COMPANY_INFO.email}?subject=${encodeURIComponent(
+      `Job Application — ${cvForm.fullName} (${cvForm.trade})`
+    )}&body=${encodeURIComponent(summary)}`;
+
+    setCvDone({ waUrl, mailUrl, name: cvForm.fullName });
   };
 
   const navItems = [
@@ -235,22 +247,15 @@ export default function EchoPowergySite() {
           <div className="hidden items-center gap-3 lg:flex">
             <button
               onClick={() => setLang(lang === "en" ? "ar" : "en")}
-              className="flex items-center gap-1.5 rounded-sm border border-[#C8A15A]/40 px-3 py-1.5 text-xs font-medium text-[#E2C890] transition hover:border-[#E2C890] hover:bg-[#C8A15A]/10"
+              className="flex items-center gap-1.5 rounded-sm border border-[#C8A15A]/45 px-3 py-1.5 text-xs font-medium text-[#E2C890] transition hover:border-[#E2C890] hover:bg-[#C8A15A]/10"
               aria-label="Toggle Language"
             >
               <Globe className="h-3.5 w-3.5" />
               {lang === "en" ? "العربية" : "EN"}
             </button>
-            <Link
-              href="/admin"
-              className="flex items-center gap-1.5 rounded-sm border border-white/20 px-3 py-1.5 text-xs font-medium text-white/90 transition hover:border-[#C8A15A] hover:text-[#E2C890]"
-            >
-              <Lock className="h-3.5 w-3.5" />
-              {UI_COPY.nav.admin[lang]}
-            </Link>
             <a
               href="#quote"
-              className="rounded-sm bg-[#C8A15A] px-4 py-1.5 text-xs font-semibold tracking-[0.1em] text-[#052319] uppercase transition hover:bg-[#E2C890]"
+              className="rounded-sm bg-[#C8A15A] px-5 py-1.5 text-xs font-semibold tracking-[0.1em] text-[#052319] uppercase transition hover:bg-[#E2C890]"
             >
               {UI_COPY.nav.contact[lang]}
             </a>
@@ -295,16 +300,10 @@ export default function EchoPowergySite() {
                   </a>
                 ))}
                 <div className="mt-2 flex gap-3">
-                  <Link
-                    href="/admin"
-                    className="flex-1 rounded-sm border border-[#C8A15A]/50 py-2 text-center text-xs font-medium text-[#E2C890]"
-                  >
-                    {UI_COPY.nav.admin[lang]}
-                  </Link>
                   <a
                     href="#quote"
                     onClick={() => setMobileMenu(false)}
-                    className="flex-1 rounded-sm bg-[#C8A15A] py-2 text-center text-xs font-semibold text-[#052319] uppercase"
+                    className="flex-1 rounded-sm bg-[#C8A15A] py-2.5 text-center text-xs font-semibold text-[#052319] uppercase"
                   >
                     {UI_COPY.nav.contact[lang]}
                   </a>
@@ -316,84 +315,117 @@ export default function EchoPowergySite() {
       </header>
 
       {/* ============================================================
-          HERO SECTION — FULL 3D INTERACTIVE DOHA SKYLINE
+          HERO SECTION — SPLIT 3D INTERACTIVE DOHA SKYLINE DIORAMA
          ============================================================ */}
       <section
         id="top"
-        className="relative flex min-h-screen items-center overflow-hidden bg-[#052319] pt-24 pb-16"
+        className="bg-emerald-grid relative flex min-h-screen items-center overflow-hidden bg-[#052319] pt-24 pb-16"
       >
-        <DohaSkyline3D />
-
-        {/* Subtle classical corner frame */}
+        {/* Subtle luminous ambient halos */}
+        <div className="pointer-events-none absolute -top-24 right-1/4 h-96 w-96 rounded-full bg-[#C8A15A]/15 blur-[110px]" />
+        <div className="pointer-events-none absolute bottom-0 left-10 h-80 w-80 rounded-full bg-[#0E6B49]/25 blur-[100px]" />
         <div className="pointer-events-none absolute inset-6 hidden border border-[#C8A15A]/15 lg:block" />
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8">
-          <div className="max-w-2xl">
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease: CLASSICAL_EASE }}
-              className="mb-6 inline-flex items-center gap-3 border-b border-[#C8A15A]/50 pb-2"
-            >
-              <Sparkles className="h-3.5 w-3.5 text-[#E2C890]" />
-              <span className="text-[11px] font-medium tracking-[0.28em] text-[#E2C890] uppercase">
-                {UI_COPY.hero.eyebrow[lang]}
-              </span>
-            </motion.div>
-
-            <motion.h1
-              initial={{ opacity: 0, y: 26 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.85, delay: 0.1, ease: CLASSICAL_EASE }}
-              className="font-serif-display text-5xl font-semibold leading-[1.08] tracking-tight text-white sm:text-6xl lg:text-[72px]"
-            >
-              {UI_COPY.hero.headlineTop[lang]}
-              <span className="mt-1 block italic font-normal text-[#E2C890]">
-                {UI_COPY.hero.headlineAccent[lang]}
-              </span>
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.85, delay: 0.22, ease: CLASSICAL_EASE }}
-              className="mt-6 max-w-xl text-base leading-relaxed text-[#D8E2DD]/90 sm:text-lg"
-            >
-              {UI_COPY.hero.subcopy[lang]}
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.85, delay: 0.34, ease: CLASSICAL_EASE }}
-              className="mt-9 flex flex-wrap items-center gap-4"
-            >
-              <a
-                href="#quote"
-                className="group inline-flex items-center gap-2 rounded-sm bg-[#C8A15A] px-7 py-3.5 text-xs font-semibold tracking-[0.14em] text-[#052319] uppercase shadow-lg transition hover:bg-[#E2C890]"
+          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+            {/* Left Classical Copy */}
+            <div className="lg:col-span-6">
+              <motion.div
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7, ease: CLASSICAL_EASE }}
+                className="mb-6 inline-flex items-center gap-3 border-b border-[#C8A15A]/55 pb-2"
               >
-                {UI_COPY.hero.ctaPrimary[lang]}
-                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </a>
-              <a
-                href={COMPANY_INFO.pdfPath}
-                download
-                className="inline-flex items-center gap-2 rounded-sm border border-[#C8A15A]/55 bg-[#052319]/40 px-6 py-3.5 text-xs font-medium tracking-[0.14em] text-[#E2C890] uppercase backdrop-blur-sm transition hover:bg-[#C8A15A]/15"
-              >
-                <Download className="h-4 w-4" />
-                {UI_COPY.hero.ctaSecondary[lang]}
-              </a>
-            </motion.div>
+                <Sparkles className="h-3.5 w-3.5 text-[#E2C890]" />
+                <span className="text-[11px] font-medium tracking-[0.28em] text-[#E2C890] uppercase">
+                  {UI_COPY.hero.eyebrow[lang]}
+                </span>
+              </motion.div>
 
-            {/* Classical inline tagline */}
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 1, delay: 0.55 }}
-              className="mt-10 font-serif-display text-sm italic tracking-[0.12em] text-[#C8A15A]/80"
+              <motion.h1
+                initial={{ opacity: 0, y: 26 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.85, delay: 0.1, ease: CLASSICAL_EASE }}
+                className="font-serif-display text-5xl font-semibold leading-[1.06] tracking-tight text-white sm:text-6xl xl:text-[70px]"
+              >
+                {UI_COPY.hero.headlineTop[lang]}
+                <span className="mt-1 block italic font-normal text-[#F0CE84]">
+                  {UI_COPY.hero.headlineAccent[lang]}
+                </span>
+              </motion.h1>
+
+              <motion.p
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.85, delay: 0.22, ease: CLASSICAL_EASE }}
+                className="mt-6 max-w-xl text-base leading-relaxed text-[#D8E2DD]/95 sm:text-lg"
+              >
+                {UI_COPY.hero.subcopy[lang]}
+              </motion.p>
+
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.85, delay: 0.34, ease: CLASSICAL_EASE }}
+                className="mt-9 flex flex-wrap items-center gap-4"
+              >
+                <a
+                  href="#quote"
+                  className="group inline-flex items-center gap-2 rounded-sm bg-[#C8A15A] px-7 py-3.5 text-xs font-semibold tracking-[0.14em] text-[#052319] uppercase shadow-[0_12px_30px_-8px_rgba(200,161,90,0.55)] transition hover:bg-[#F0CE84]"
+                >
+                  {UI_COPY.hero.ctaPrimary[lang]}
+                  <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </a>
+                <a
+                  href={COMPANY_INFO.pdfPath}
+                  download
+                  className="inline-flex items-center gap-2 rounded-sm border border-[#C8A15A]/60 bg-[#052319]/60 px-6 py-3.5 text-xs font-medium tracking-[0.14em] text-[#F0CE84] uppercase backdrop-blur-sm transition hover:bg-[#C8A15A]/15"
+                >
+                  <Download className="h-4 w-4" />
+                  {UI_COPY.hero.ctaSecondary[lang]}
+                </a>
+              </motion.div>
+
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 1, delay: 0.55 }}
+                className="mt-8 font-serif-display text-sm italic tracking-[0.12em] text-[#E2C890]/85"
+              >
+                “{COMPANY_INFO.tagline[lang]}”
+              </motion.p>
+            </div>
+
+            {/* Right Interactive 3D Doha Skyline Showcase */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 1.0, delay: 0.18, ease: CLASSICAL_EASE }}
+              className="lg:col-span-6"
             >
-              “{COMPANY_INFO.tagline[lang]}”
-            </motion.p>
+              <div className="relative h-[430px] w-full overflow-hidden rounded-sm border-2 border-[#C8A15A]/55 bg-[#06281c] shadow-[0_32px_80px_-20px_rgba(0,0,0,0.75)] sm:h-[510px] lg:h-[545px]">
+                {/* Double classical brass inner border */}
+                <div className="pointer-events-none absolute inset-2.5 z-10 border border-[#C8A15A]/25" />
+
+                {/* Top corner classical tag */}
+                <div className="pointer-events-none absolute left-5 top-5 z-20 flex items-center gap-2 border border-[#C8A15A]/45 bg-[#052319]/80 px-3 py-1 backdrop-blur-md">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#45cf98] animate-pulse" />
+                  <span className="text-[10px] font-medium tracking-[0.2em] text-[#F0CE84] uppercase">
+                    {lang === "en" ? "DOHA WEST BAY • 3D MODEL" : "خليج الدوحة • نموذج ثلاثي الأبعاد"}
+                  </span>
+                </div>
+
+                <DohaSkyline3D />
+
+                {/* Bottom drag badge */}
+                <div className="pointer-events-none absolute bottom-5 inset-x-0 z-20 flex justify-center">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-[#C8A15A]/50 bg-[#052319]/85 px-4 py-1.5 text-[10px] font-medium tracking-[0.2em] text-[#F0CE84] uppercase backdrop-blur-md">
+                    <Move3d className="h-3.5 w-3.5" />
+                    {lang === "en" ? "Drag to Rotate 360°" : "اسحب للتدوير ٣٦٠°"}
+                  </div>
+                </div>
+              </div>
+            </motion.div>
           </div>
 
           {/* Bottom Floating Classical KPI Bar */}
@@ -401,17 +433,17 @@ export default function EchoPowergySite() {
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.85, delay: 0.5, ease: CLASSICAL_EASE }}
-            className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-[#C8A15A]/30 bg-[#C8A15A]/25 backdrop-blur-md sm:grid-cols-4 lg:mt-20"
+            className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-[#C8A15A]/35 bg-[#C8A15A]/25 backdrop-blur-md sm:grid-cols-4"
           >
             {UI_COPY.stats.map((stat, idx) => (
               <div
                 key={idx}
-                className="bg-[#052319]/85 px-6 py-5 text-center transition hover:bg-[#093525]/90"
+                className="bg-[#052319]/90 px-6 py-5 text-center transition hover:bg-[#093525]"
               >
-                <div className="font-serif-display text-3xl font-semibold text-[#E2C890] sm:text-4xl">
+                <div className="font-serif-display text-3xl font-semibold text-[#F0CE84] sm:text-4xl">
                   <AnimatedCounter value={stat.value} suffix={stat.suffix} />
                 </div>
-                <div className="mt-1 text-[11px] font-medium tracking-[0.18em] text-[#DCE6E1]/80 uppercase">
+                <div className="mt-1 text-[11px] font-medium tracking-[0.18em] text-[#DCE6E1]/85 uppercase">
                   {stat.label[lang]}
                 </div>
               </div>
@@ -850,26 +882,36 @@ export default function EchoPowergySite() {
                 <div className="py-10 text-center">
                   <CheckCircle2 className="mx-auto h-12 w-12 text-[#0B4B34]" />
                   <h3 className="mt-4 font-serif-display text-3xl font-semibold text-[#052319]">
-                    {lang === "en" ? "Application Received" : "تم استلام طلبك بنجاح"}
+                    {lang === "en" ? "Application Ready to Send" : "طلبك جاهز للإرسال"}
                   </h3>
                   <p className="mt-2 text-sm text-[#526059]">
                     {lang === "en"
-                      ? `Reference ID: ${cvDone}. Your profile is now visible inside our Recruitment Portal.`
-                      : `رقم المرجع: ${cvDone}. أصبح ملفك متاحاً الآن في بوابة التوظيف.`}
+                      ? `Thank you, ${cvDone.name}. Send your application directly to our HR desk via WhatsApp or Email below.`
+                      : `شكراً لك ${cvDone.name}. أرسل طلبك مباشرة إلى قسم الموارد البشرية عبر واتساب أو البريد الإلكتروني.`}
                   </p>
-                  <div className="mt-6 flex justify-center gap-3">
+                  <div className="mt-6 flex flex-wrap justify-center gap-3">
+                    <a
+                      href={cvDone.waUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-sm bg-[#0B4B34] px-5 py-2.5 text-xs font-semibold uppercase text-[#E2C890] hover:bg-[#052319]"
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                      {lang === "en" ? "Send via WhatsApp" : "إرسال عبر واتساب"}
+                    </a>
+                    <a
+                      href={cvDone.mailUrl}
+                      className="inline-flex items-center gap-2 rounded-sm bg-[#C8A15A] px-5 py-2.5 text-xs font-semibold uppercase text-[#052319] hover:bg-[#E2C890]"
+                    >
+                      <Mail className="h-4 w-4" />
+                      {lang === "en" ? "Send via Email" : "إرسال عبر البريد"}
+                    </a>
                     <button
                       onClick={() => setCvDone(null)}
-                      className="rounded-sm border border-[#052319] px-5 py-2.5 text-xs font-semibold uppercase text-[#052319]"
+                      className="rounded-sm border border-[#DDD3BF] px-5 py-2.5 text-xs font-semibold uppercase text-[#42504A]"
                     >
-                      {lang === "en" ? "Submit Another" : "تقديم طلب آخر"}
+                      {lang === "en" ? "Edit / New" : "تعديل"}
                     </button>
-                    <Link
-                      href="/admin"
-                      className="rounded-sm bg-[#052319] px-5 py-2.5 text-xs font-semibold uppercase text-[#E2C890]"
-                    >
-                      {lang === "en" ? "View in Portal" : "عرض في البوابة"}
-                    </Link>
                   </div>
                 </div>
               ) : (
@@ -1082,26 +1124,36 @@ export default function EchoPowergySite() {
                     <div className="py-12 text-center">
                       <CheckCircle2 className="mx-auto h-12 w-12 text-[#0B4B34]" />
                       <h3 className="mt-4 font-serif-display text-3xl font-semibold text-[#052319]">
-                        {lang === "en" ? "Quotation Request Logged" : "تم تسجيل طلب عرض السعر"}
+                        {lang === "en" ? "Quotation Ready to Send" : "طلب عرض السعر جاهز للإرسال"}
                       </h3>
                       <p className="mt-2 text-sm text-[#526059]">
                         {lang === "en"
-                          ? `Reference ID: ${quoteDone}. Track this lead live inside the Admin Portal.`
-                          : `رقم المرجع: ${quoteDone}. يمكنك متابعة الطلب مباشرة في بوابة الإدارة.`}
+                          ? `Your inquiry for ${quoteDone.company} is prepared. Forward it instantly via WhatsApp or Email.`
+                          : `تم تجهيز طلب ${quoteDone.company}. أرسله الآن مباشرة عبر واتساب أو البريد الإلكتروني.`}
                       </p>
-                      <div className="mt-6 flex justify-center gap-3">
+                      <div className="mt-6 flex flex-wrap justify-center gap-3">
+                        <a
+                          href={quoteDone.waUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 rounded-sm bg-[#0B4B34] px-5 py-2.5 text-xs font-semibold uppercase text-[#E2C890] hover:bg-[#052319]"
+                        >
+                          <MessageCircle className="h-4 w-4" />
+                          {lang === "en" ? "Send via WhatsApp" : "إرسال عبر واتساب"}
+                        </a>
+                        <a
+                          href={quoteDone.mailUrl}
+                          className="inline-flex items-center gap-2 rounded-sm bg-[#C8A15A] px-5 py-2.5 text-xs font-semibold uppercase text-[#052319] hover:bg-[#E2C890]"
+                        >
+                          <Mail className="h-4 w-4" />
+                          {lang === "en" ? "Send via Email" : "إرسال عبر البريد"}
+                        </a>
                         <button
                           onClick={() => setQuoteDone(null)}
-                          className="rounded-sm border border-[#052319] px-5 py-2.5 text-xs font-semibold uppercase text-[#052319]"
+                          className="rounded-sm border border-[#DDD3BF] px-5 py-2.5 text-xs font-semibold uppercase text-[#42504A]"
                         >
-                          {lang === "en" ? "New Request" : "طلب جديد"}
+                          {lang === "en" ? "New Inquiry" : "طلب جديد"}
                         </button>
-                        <Link
-                          href="/admin"
-                          className="rounded-sm bg-[#052319] px-5 py-2.5 text-xs font-semibold uppercase text-[#E2C890]"
-                        >
-                          {lang === "en" ? "Open Admin Portal" : "فتح بوابة الإدارة"}
-                        </Link>
                       </div>
                     </div>
                   ) : (
@@ -1258,9 +1310,9 @@ export default function EchoPowergySite() {
             <a href={COMPANY_INFO.pdfPath} download className="hover:text-[#E2C890]">
               PDF Profile 2026
             </a>
-            <Link href="/admin" className="hover:text-[#E2C890]">
-              {lang === "en" ? "Admin Portal" : "بوابة الإدارة"}
-            </Link>
+            <a href={`tel:${COMPANY_INFO.phones[0].replace(/\s/g, "")}`} className="hover:text-[#E2C890]">
+              {COMPANY_INFO.phones[0]}
+            </a>
             <a href={`mailto:${COMPANY_INFO.email}`} className="hover:text-[#E2C890]">
               {COMPANY_INFO.email}
             </a>

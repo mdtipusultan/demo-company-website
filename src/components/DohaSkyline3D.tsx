@@ -2,50 +2,118 @@
 
 import React, { useMemo, useRef, useState, useEffect } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
+import { OrbitControls, Float, ContactShadows } from "@react-three/drei";
 import * as THREE from "three";
+
+function createWindowTexture(): THREE.CanvasTexture | null {
+  if (typeof document === "undefined") return null;
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  // Deep emerald architectural glass base
+  const grad = ctx.createLinearGradient(0, 0, 0, 512);
+  grad.addColorStop(0, "#104c36");
+  grad.addColorStop(0.5, "#0a3324");
+  grad.addColorStop(1, "#041c13");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 256, 512);
+
+  // Fine architectural mullions
+  ctx.strokeStyle = "rgba(218, 180, 102, 0.28)";
+  ctx.lineWidth = 1.5;
+  for (let x = 0; x <= 256; x += 24) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, 512);
+    ctx.stroke();
+  }
+  for (let y = 0; y <= 512; y += 18) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(256, y);
+    ctx.stroke();
+  }
+
+  // Warm illuminated interior office windows (deterministic pattern)
+  let seed = 42;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+  for (let y = 8; y < 500; y += 18) {
+    for (let x = 4; x < 248; x += 24) {
+      const r = rand();
+      if (r > 0.56) {
+        const bright = r > 0.86;
+        ctx.fillStyle = bright
+          ? "rgba(255, 224, 150, 0.92)"
+          : "rgba(220, 178, 92, 0.52)";
+        ctx.fillRect(x, y, 16, 10);
+      } else if (r < 0.14) {
+        ctx.fillStyle = "rgba(72, 185, 138, 0.35)";
+        ctx.fillRect(x, y, 16, 10);
+      }
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
 
 interface TowerSpec {
   pos: [number, number, number];
   size: [number, number, number];
-  style: "box" | "taper" | "cylinder" | "tiered";
-  beacon?: boolean;
+  style: "spire" | "burj" | "tiered" | "obelisk" | "slab";
+  hasCrown?: boolean;
 }
 
-const DOHA_TOWERS: TowerSpec[] = [
-  // Center iconic tapered spire (inspired by Burj Doha / West Bay)
-  { pos: [0.0, 0, -0.4], size: [0.75, 4.9, 0.75], style: "cylinder", beacon: true },
-  // Flanking grand towers
-  { pos: [-1.45, 0, -0.9], size: [0.95, 3.8, 0.75], style: "taper", beacon: true },
-  { pos: [1.5, 0, -0.8], size: [1.0, 3.5, 0.85], style: "tiered", beacon: true },
-  // Mid-ground architectural massing
-  { pos: [-2.85, 0, -1.6], size: [0.85, 2.9, 0.8], style: "box" },
-  { pos: [2.95, 0, -1.4], size: [0.9, 3.1, 0.85], style: "taper", beacon: true },
-  { pos: [-0.85, 0, -1.8], size: [0.7, 2.6, 0.7], style: "box" },
-  { pos: [0.9, 0, -1.9], size: [0.68, 2.4, 0.68], style: "box" },
-  // Far depth horizon silhouettes
-  { pos: [-4.2, 0, -2.5], size: [1.1, 2.2, 0.9], style: "tiered" },
-  { pos: [4.25, 0, -2.3], size: [1.05, 2.35, 0.85], style: "box" },
-  { pos: [-2.1, 0, -2.8], size: [0.9, 1.9, 0.8], style: "cylinder" },
-  { pos: [2.25, 0, -2.9], size: [0.95, 1.75, 0.85], style: "taper" },
-  // Foreground plinths
-  { pos: [-3.4, 0, -0.4], size: [0.75, 1.45, 0.7], style: "box" },
-  { pos: [3.65, 0, -0.2], size: [0.7, 1.3, 0.65], style: "tiered" },
-  { pos: [-0.65, 0, 0.6], size: [0.55, 1.1, 0.55], style: "box" },
-  { pos: [0.75, 0, 0.55], size: [0.58, 1.25, 0.55], style: "box" },
+const DOHA_CLUSTER: TowerSpec[] = [
+  // Hero centerpiece Burj Doha inspired lattice tower
+  { pos: [0.0, 0, 0.0], size: [0.95, 5.2, 0.95], style: "burj", hasCrown: true },
+  // Flanking sculptural towers
+  { pos: [-1.45, 0, -0.55], size: [0.92, 4.15, 0.82], style: "obelisk", hasCrown: true },
+  { pos: [1.52, 0, -0.35], size: [1.05, 3.85, 0.88], style: "tiered", hasCrown: true },
+  // Twin mid-ground slabs
+  { pos: [-2.55, 0, 0.45], size: [0.78, 2.95, 0.72], style: "slab", hasCrown: true },
+  { pos: [2.45, 0, 0.65], size: [0.82, 3.25, 0.76], style: "spire", hasCrown: true },
+  // Depth horizon towers
+  { pos: [-0.9, 0, -1.65], size: [0.85, 3.3, 0.85], style: "tiered" },
+  { pos: [0.95, 0, -1.85], size: [0.88, 2.9, 0.82], style: "slab" },
+  { pos: [-2.15, 0, -1.95], size: [0.9, 2.2, 0.8], style: "burj" },
+  { pos: [2.25, 0, -1.7], size: [0.95, 2.45, 0.85], style: "obelisk" },
+  // Foreground podium accents
+  { pos: [-1.25, 0, 1.35], size: [0.68, 1.65, 0.68], style: "slab" },
+  { pos: [1.22, 0, 1.4], size: [0.7, 1.85, 0.68], style: "tiered" },
+  { pos: [0.0, 0, 1.85], size: [0.62, 1.25, 0.62], style: "obelisk" },
 ];
 
-function TowerMesh({ spec }: { spec: TowerSpec }) {
+function ArchitecturalTower({
+  spec,
+  windowTex,
+}: {
+  spec: TowerSpec;
+  windowTex: THREE.CanvasTexture | null;
+}) {
   const [w, h, d] = spec.size;
   const [x, , z] = spec.pos;
 
   const geometry = useMemo(() => {
-    if (spec.style === "cylinder") {
-      return new THREE.CylinderGeometry(w * 0.34, w * 0.56, h, 20, 1);
+    switch (spec.style) {
+      case "burj":
+        return new THREE.CylinderGeometry(w * 0.36, w * 0.54, h, 24, 1);
+      case "spire":
+        return new THREE.CylinderGeometry(w * 0.14, w * 0.55, h, 6, 1);
+      case "obelisk":
+        return new THREE.CylinderGeometry(w * 0.32, w * 0.64, h, 4, 1);
+      default:
+        return new THREE.BoxGeometry(w, h, d);
     }
-    if (spec.style === "taper") {
-      return new THREE.CylinderGeometry(w * 0.38, w * 0.72, h, 4, 1);
-    }
-    return new THREE.BoxGeometry(w, h, d);
   }, [spec.style, w, h, d]);
 
   const edges = useMemo(() => new THREE.EdgesGeometry(geometry), [geometry]);
@@ -58,195 +126,303 @@ function TowerMesh({ spec }: { spec: TowerSpec }) {
   }, [geometry, edges]);
 
   return (
-    <group position={[x, h / 2 - 1.9, z]}>
-      <mesh geometry={geometry}>
+    <group position={[x, h / 2 - 2.15, z]}>
+      {/* Main lit glass tower */}
+      <mesh geometry={geometry} castShadow receiveShadow>
         <meshStandardMaterial
-          color="#0a3a29"
-          metalness={0.72}
-          roughness={0.28}
-          transparent
-          opacity={0.88}
+          map={windowTex ?? undefined}
+          emissiveMap={windowTex ?? undefined}
+          emissive="#e0b662"
+          emissiveIntensity={0.75}
+          color="#13593f"
+          metalness={0.82}
+          roughness={0.2}
         />
       </mesh>
+
+      {/* Crisp gleaming champagne-brass edge outline */}
       <lineSegments geometry={edges}>
-        <lineBasicMaterial color="#c8a15a" transparent opacity={0.55} />
+        <lineBasicMaterial color="#f0d08a" transparent opacity={0.85} />
       </lineSegments>
 
+      {/* Architectural brass lattice sleeve on Burj Doha hero tower */}
+      {spec.style === "burj" && (
+        <mesh scale={[1.05, 1.0, 1.05]}>
+          <cylinderGeometry args={[w * 0.36, w * 0.54, h * 0.96, 12, 8, true]} />
+          <meshStandardMaterial
+            color="#e6c47a"
+            wireframe
+            metalness={0.95}
+            roughness={0.18}
+            transparent
+            opacity={0.42}
+          />
+        </mesh>
+      )}
+
+      {/* Tiered architectural setback */}
       {spec.style === "tiered" && (
-        <group position={[0, h / 2 + 0.32, 0]}>
-          <mesh>
-            <boxGeometry args={[w * 0.65, 0.64, d * 0.65]} />
-            <meshStandardMaterial color="#0d4a34" metalness={0.78} roughness={0.24} />
+        <group position={[0, h / 2 + 0.36, 0]}>
+          <mesh castShadow>
+            <boxGeometry args={[w * 0.64, 0.72, d * 0.64]} />
+            <meshStandardMaterial
+              color="#145c42"
+              metalness={0.88}
+              roughness={0.18}
+              emissive="#c8a15a"
+              emissiveIntensity={0.18}
+            />
           </mesh>
-          <mesh position={[0, 0.52, 0]}>
-            <cylinderGeometry args={[0.02, 0.06, 0.55, 8]} />
-            <meshStandardMaterial color="#e2c890" emissive="#c8a15a" emissiveIntensity={0.9} />
+          <mesh position={[0, 0.45, 0]}>
+            <boxGeometry args={[w * 0.7, 0.08, d * 0.7]} />
+            <meshStandardMaterial
+              color="#f2d590"
+              emissive="#d9a84e"
+              emissiveIntensity={0.9}
+              metalness={0.95}
+              roughness={0.15}
+            />
           </mesh>
         </group>
       )}
 
-      {spec.beacon && (
-        <mesh position={[0, h / 2 + (spec.style === "tiered" ? 0.96 : 0.14), 0]}>
-          <sphereGeometry args={[0.065, 12, 12]} />
-          <meshStandardMaterial
-            color="#f3dfae"
-            emissive="#c8a15a"
-            emissiveIntensity={2.0}
-          />
-        </mesh>
+      {/* Illuminated golden spire crown & beacon */}
+      {spec.hasCrown && (
+        <group position={[0, h / 2 + (spec.style === "tiered" ? 0.85 : 0.06), 0]}>
+          <mesh position={[0, 0.32, 0]}>
+            <cylinderGeometry args={[0.015, 0.06, 0.64, 12]} />
+            <meshStandardMaterial
+              color="#f7e2ad"
+              emissive="#d9a84e"
+              emissiveIntensity={1.6}
+              metalness={1}
+              roughness={0.1}
+            />
+          </mesh>
+          <mesh position={[0, 0.68, 0]}>
+            <sphereGeometry args={[0.075, 16, 16]} />
+            <meshStandardMaterial
+              color="#fff2cb"
+              emissive="#f0bd5e"
+              emissiveIntensity={2.8}
+            />
+          </mesh>
+        </group>
       )}
+
+      {/* Warm brass base collar */}
+      <mesh position={[0, -h / 2 + 0.06, 0]}>
+        <cylinderGeometry
+          args={[
+            spec.style === "slab" || spec.style === "tiered" ? w * 0.78 : w * 0.62,
+            spec.style === "slab" || spec.style === "tiered" ? w * 0.82 : w * 0.65,
+            0.12,
+            spec.style === "obelisk" ? 4 : 24,
+          ]}
+        />
+        <meshStandardMaterial
+          color="#d9b266"
+          metalness={0.92}
+          roughness={0.22}
+        />
+      </mesh>
     </group>
   );
 }
 
-function BrassAstrolabe() {
-  const outerRef = useRef<THREE.Mesh>(null);
-  const innerRef = useRef<THREE.Mesh>(null);
+function CelestialRings() {
+  const ring1 = useRef<THREE.Mesh>(null);
+  const ring2 = useRef<THREE.Mesh>(null);
+  const ring3 = useRef<THREE.Mesh>(null);
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
-    if (outerRef.current) {
-      outerRef.current.rotation.z += delta * 0.08;
-      outerRef.current.rotation.x = Math.sin(t * 0.25) * 0.16 + 0.2;
+    if (ring1.current) {
+      ring1.current.rotation.z += delta * 0.14;
+      ring1.current.rotation.x = 0.25 + Math.sin(t * 0.3) * 0.08;
     }
-    if (innerRef.current) {
-      innerRef.current.rotation.y -= delta * 0.14;
-      innerRef.current.rotation.x = Math.cos(t * 0.22) * 0.22 - 0.18;
+    if (ring2.current) {
+      ring2.current.rotation.y -= delta * 0.18;
+      ring2.current.rotation.z = 0.4 + Math.cos(t * 0.25) * 0.1;
+    }
+    if (ring3.current) {
+      ring3.current.rotation.x += delta * 0.1;
+      ring3.current.rotation.y += delta * 0.08;
     }
   });
 
   return (
-    <group position={[0, 1.3, -2.1]}>
-      <mesh ref={outerRef}>
-        <torusGeometry args={[3.55, 0.022, 16, 96]} />
+    <group position={[0, 1.0, 0]}>
+      <mesh ref={ring1}>
+        <torusGeometry args={[3.9, 0.032, 16, 120]} />
         <meshStandardMaterial
-          color="#d9b772"
-          metalness={0.9}
-          roughness={0.2}
+          color="#f0ce84"
+          metalness={0.95}
+          roughness={0.14}
           emissive="#c8a15a"
-          emissiveIntensity={0.22}
-          transparent
-          opacity={0.62}
+          emissiveIntensity={0.65}
         />
       </mesh>
-      <mesh ref={innerRef}>
-        <torusGeometry args={[2.75, 0.015, 12, 80]} />
+      <mesh ref={ring2}>
+        <torusGeometry args={[3.35, 0.02, 12, 100]} />
         <meshStandardMaterial
-          color="#c8a15a"
-          metalness={0.9}
-          roughness={0.25}
+          color="#e2b969"
+          metalness={0.92}
+          roughness={0.18}
+          emissive="#b88a3d"
+          emissiveIntensity={0.4}
           transparent
-          opacity={0.38}
+          opacity={0.78}
+        />
+      </mesh>
+      <mesh ref={ring3}>
+        <torusGeometry args={[4.45, 0.014, 10, 120]} />
+        <meshStandardMaterial
+          color="#7ce0b4"
+          emissive="#32b882"
+          emissiveIntensity={0.55}
+          transparent
+          opacity={0.42}
         />
       </mesh>
     </group>
   );
 }
 
-function GoldenDust({ count = 110 }: { count?: number }) {
+function OrbitingBeacons() {
+  const grp = useRef<THREE.Group>(null);
+  useFrame((_, delta) => {
+    if (grp.current) grp.current.rotation.y += delta * 0.22;
+  });
+
+  const nodes = [0, 1, 2, 3, 4, 5].map((i) => {
+    const a = (i / 6) * Math.PI * 2;
+    return [Math.cos(a) * 3.85, Math.sin(i * 1.4) * 0.7 + 0.85, Math.sin(a) * 3.85] as [
+      number,
+      number,
+      number,
+    ];
+  });
+
+  return (
+    <group ref={grp}>
+      {nodes.map((pos, i) => (
+        <Float key={i} speed={2} floatIntensity={0.5} rotationIntensity={0.4}>
+          <mesh position={pos}>
+            <octahedronGeometry args={[0.11, 0]} />
+            <meshStandardMaterial
+              color="#f9e4b4"
+              emissive="#e0b254"
+              emissiveIntensity={1.6}
+              metalness={0.9}
+              roughness={0.15}
+            />
+          </mesh>
+        </Float>
+      ))}
+    </group>
+  );
+}
+
+function GoldenParticles({ count = 160 }: { count?: number }) {
   const ref = useRef<THREE.Points>(null);
 
   const positions = useMemo(() => {
     const arr = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-      // Deterministic pseudo-random spread for smooth SSR/hydration
       const r1 = Math.sin(i * 12.9898) * 43758.5453;
       const r2 = Math.sin(i * 78.233) * 43758.5453;
       const r3 = Math.sin(i * 45.164) * 43758.5453;
-      const fx = r1 - Math.floor(r1);
-      const fy = r2 - Math.floor(r2);
-      const fz = r3 - Math.floor(r3);
-      arr[i * 3] = (fx - 0.5) * 14;
-      arr[i * 3 + 1] = fy * 6.5 - 1.5;
-      arr[i * 3 + 2] = (fz - 0.5) * 8 - 1;
+      arr[i * 3] = (r1 - Math.floor(r1) - 0.5) * 14;
+      arr[i * 3 + 1] = (r2 - Math.floor(r2)) * 7.5 - 2.0;
+      arr[i * 3 + 2] = (r3 - Math.floor(r3) - 0.5) * 10;
     }
     return arr;
   }, [count]);
 
   useFrame((state) => {
     if (!ref.current) return;
-    ref.current.rotation.y = state.clock.elapsedTime * 0.018;
-    ref.current.position.y = Math.sin(state.clock.elapsedTime * 0.35) * 0.14;
+    ref.current.rotation.y = state.clock.elapsedTime * 0.025;
   });
 
   return (
     <points ref={ref}>
       <bufferGeometry>
-        <bufferAttribute
-          attach="attributes-position"
-          args={[positions, 3]}
-        />
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
-      <pointsMaterial
-        color="#e6cc93"
-        size={0.045}
-        transparent
-        opacity={0.65}
-        sizeAttenuation
-      />
+      <pointsMaterial color="#f5dc9f" size={0.055} transparent opacity={0.78} sizeAttenuation />
     </points>
   );
 }
 
-function SkylineScene() {
-  const groupRef = useRef<THREE.Group>(null);
-  const pointerTarget = useRef({ x: 0, y: 0 });
+function SkylineDiorama() {
+  const windowTex = useMemo(() => createWindowTexture(), []);
 
-  useFrame((state) => {
-    if (!groupRef.current) return;
-    const t = state.clock.elapsedTime;
-    pointerTarget.current.x = THREE.MathUtils.lerp(
-      pointerTarget.current.x,
-      state.pointer.x * 0.35,
-      0.04
-    );
-    pointerTarget.current.y = THREE.MathUtils.lerp(
-      pointerTarget.current.y,
-      state.pointer.y * 0.12,
-      0.04
-    );
-    groupRef.current.rotation.y = Math.sin(t * 0.14) * 0.16 + pointerTarget.current.x;
-    groupRef.current.rotation.x = pointerTarget.current.y * 0.5;
-  });
+  useEffect(() => {
+    return () => {
+      if (windowTex) windowTex.dispose();
+    };
+  }, [windowTex]);
 
   return (
     <>
-      <color attach="background" args={["#052319"]} />
-      <fog attach="fog" args={["#052319", 6, 17]} />
+      <color attach="background" args={["#06281c"]} />
+      <fog attach="fog" args={["#06281c", 11, 24]} />
 
-      <ambientLight intensity={0.5} color="#dbeee6" />
-      <directionalLight position={[5, 8, 6]} intensity={1.8} color="#f5dfab" />
-      <directionalLight position={[-6, 3, -3]} intensity={0.9} color="#34b383" />
-      <pointLight position={[0, 3.8, 1.5]} intensity={1.6} color="#c8a15a" distance={10} />
+      {/* Dramatic studio lighting for unmistakable 3D depth */}
+      <ambientLight intensity={0.72} color="#e2f2ea" />
+      <directionalLight position={[7, 11, 8]} intensity={2.8} color="#ffe7b3" castShadow />
+      <directionalLight position={[-8, 5, -4]} intensity={1.6} color="#45cf98" />
+      <pointLight position={[0, 4.5, 2.8]} intensity={3.2} color="#f0c875" distance={14} />
+      <pointLight position={[0, -1.2, 4]} intensity={1.8} color="#34b383" distance={10} />
 
-      <group ref={groupRef} position={[1.35, -0.35, 0]} scale={0.92}>
-        {/* Ground architectural plinth */}
-        <mesh position={[0, -1.92, -1]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[16, 10, 22, 14]} />
+      <group position={[0, -0.3, 0]}>
+        {/* Sculpted circular marble & brass architectural podium */}
+        <mesh position={[0, -2.28, 0]} receiveShadow>
+          <cylinderGeometry args={[4.15, 4.55, 0.28, 64]} />
+          <meshStandardMaterial color="#083022" metalness={0.85} roughness={0.22} />
+        </mesh>
+        {/* Outer illuminated brass podium trim */}
+        <mesh position={[0, -2.14, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[4.16, 0.04, 16, 100]} />
           <meshStandardMaterial
-            color="#072c1f"
-            metalness={0.5}
-            roughness={0.6}
-            wireframe
-            transparent
-            opacity={0.28}
+            color="#f0ce84"
+            emissive="#c8a15a"
+            emissiveIntensity={0.85}
+            metalness={0.95}
+            roughness={0.15}
+          />
+        </mesh>
+        {/* Inner glowing emerald ring */}
+        <mesh position={[0, -2.13, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[3.2, 0.025, 12, 80]} />
+          <meshStandardMaterial
+            color="#58d6a0"
+            emissive="#2fb57c"
+            emissiveIntensity={0.9}
           />
         </mesh>
 
-        {/* Reflective base horizon plate */}
-        <mesh position={[0, -1.95, -1]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[20, 14]} />
-          <meshStandardMaterial color="#041c14" metalness={0.85} roughness={0.22} />
-        </mesh>
-
-        {DOHA_TOWERS.map((spec, i) => (
-          <TowerMesh key={i} spec={spec} />
+        {/* All Doha Towers */}
+        {DOHA_CLUSTER.map((spec, i) => (
+          <ArchitecturalTower key={i} spec={spec} windowTex={windowTex} />
         ))}
 
-        <BrassAstrolabe />
+        <CelestialRings />
+        <OrbitingBeacons />
+        <ContactShadows position={[0, -2.13, 0]} opacity={0.55} scale={10} blur={2} far={6} />
       </group>
 
-      <GoldenDust count={120} />
+      <GoldenParticles count={160} />
+
+      <OrbitControls
+        enableZoom={false}
+        enablePan={false}
+        autoRotate
+        autoRotateSpeed={0.85}
+        minPolarAngle={Math.PI / 3.2}
+        maxPolarAngle={Math.PI / 2.15}
+      />
     </>
   );
 }
@@ -266,33 +442,20 @@ export default function DohaSkyline3D() {
 
   if (!supported) {
     return (
-      <div className="absolute inset-0 bg-gradient-to-br from-[#052319] via-[#093827] to-[#041a12]" />
+      <div className="h-full w-full rounded-sm border border-[#C8A15A]/30 bg-gradient-to-br from-[#06281c] via-[#0b4b34] to-[#052319]" />
     );
   }
 
   return (
-    <div className="absolute inset-0 w-full h-full">
+    <div className="relative h-full w-full cursor-grab active:cursor-grabbing">
       <Canvas
-        camera={{ position: [0, 0.7, 7.6], fov: 44 }}
-        dpr={[1, 1.75]}
+        shadows
+        camera={{ position: [5.4, 2.5, 7.6], fov: 40 }}
+        dpr={[1, 2]}
         gl={{ antialias: true, powerPreference: "high-performance" }}
       >
-        <SkylineScene />
+        <SkylineDiorama />
       </Canvas>
-      {/* Classical readability gradient overlay */}
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(circle at 72% 45%, rgba(200,161,90,0.08) 0%, rgba(5,35,25,0.45) 45%, rgba(5,35,25,0.92) 88%)",
-        }}
-      />
-      <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-32"
-        style={{
-          background: "linear-gradient(to top, #052319 0%, transparent 100%)",
-        }}
-      />
     </div>
   );
 }

@@ -2,79 +2,105 @@
 
 import React, { useRef, useState, useEffect } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
+import { OrbitControls, Float } from "@react-three/drei";
 import * as THREE from "three";
 
-function MonolithMesh() {
-  const coreRef = useRef<THREE.Group>(null);
-  const ringARef = useRef<THREE.Mesh>(null);
-  const ringBRef = useRef<THREE.Mesh>(null);
+function ArchitecturalPavilion() {
+  const outerRing = useRef<THREE.Mesh>(null);
+  const innerRing = useRef<THREE.Mesh>(null);
+  const core = useRef<THREE.Group>(null);
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
-    if (coreRef.current) {
-      coreRef.current.rotation.y += delta * 0.28;
-      coreRef.current.position.y = Math.sin(t * 0.9) * 0.1;
+    if (core.current) {
+      core.current.rotation.y += delta * 0.35;
+      core.current.position.y = Math.sin(t * 1.1) * 0.12;
     }
-    if (ringARef.current) {
-      ringARef.current.rotation.z += delta * 0.22;
-      ringARef.current.rotation.x = 0.85 + Math.sin(t * 0.4) * 0.1;
+    if (outerRing.current) {
+      outerRing.current.rotation.z += delta * 0.25;
+      outerRing.current.rotation.x = Math.PI / 3 + Math.sin(t * 0.4) * 0.1;
     }
-    if (ringBRef.current) {
-      ringBRef.current.rotation.z -= delta * 0.18;
-      ringBRef.current.rotation.y = 0.55 + Math.cos(t * 0.35) * 0.12;
+    if (innerRing.current) {
+      innerRing.current.rotation.z -= delta * 0.3;
+      innerRing.current.rotation.y = Math.cos(t * 0.35) * 0.2;
     }
+  });
+
+  const sectorNodes = [0, 1, 2, 3, 4].map((i) => {
+    const a = (i / 5) * Math.PI * 2;
+    return [Math.cos(a) * 2.15, 0, Math.sin(a) * 2.15] as [number, number, number];
   });
 
   return (
     <group>
-      <group ref={coreRef}>
-        {/* Inner architectural octahedron */}
+      {/* Core emerald & gold jewel monument */}
+      <group ref={core}>
         <mesh>
-          <octahedronGeometry args={[1.15, 0]} />
+          <dodecahedronGeometry args={[1.05, 0]} />
           <meshStandardMaterial
-            color="#0b4b34"
-            metalness={0.78}
-            roughness={0.22}
-          />
-        </mesh>
-        {/* Brass wireframe cage */}
-        <mesh scale={1.04}>
-          <octahedronGeometry args={[1.15, 0]} />
-          <meshStandardMaterial
-            color="#c8a15a"
-            wireframe
-            metalness={0.9}
-            roughness={0.2}
-          />
-        </mesh>
-        {/* Center glowing emblem core */}
-        <mesh>
-          <icosahedronGeometry args={[0.38, 0]} />
-          <meshStandardMaterial
-            color="#f2d99e"
-            emissive="#c8a15a"
-            emissiveIntensity={1.2}
+            color="#0f5e42"
             metalness={0.85}
-            roughness={0.15}
+            roughness={0.16}
+            emissive="#1a7d58"
+            emissiveIntensity={0.28}
+          />
+        </mesh>
+        <mesh scale={1.06}>
+          <dodecahedronGeometry args={[1.05, 0]} />
+          <meshStandardMaterial
+            color="#f0ce84"
+            wireframe
+            metalness={0.95}
+            roughness={0.12}
+          />
+        </mesh>
+        <mesh>
+          <octahedronGeometry args={[0.45, 0]} />
+          <meshStandardMaterial
+            color="#fff0c4"
+            emissive="#e0b254"
+            emissiveIntensity={1.8}
+            metalness={0.9}
+            roughness={0.1}
           />
         </mesh>
       </group>
 
-      {/* Orbital classical brass rings */}
-      <mesh ref={ringARef}>
-        <torusGeometry args={[1.75, 0.024, 16, 80]} />
-        <meshStandardMaterial color="#d8b56c" metalness={0.92} roughness={0.2} />
-      </mesh>
-      <mesh ref={ringBRef}>
-        <torusGeometry args={[2.05, 0.015, 12, 80]} />
+      {/* Orbital brass meridians */}
+      <mesh ref={outerRing}>
+        <torusGeometry args={[1.85, 0.032, 16, 100]} />
         <meshStandardMaterial
-          color="#c8a15a"
-          metalness={0.9}
-          roughness={0.25}
-          transparent
-          opacity={0.65}
+          color="#f0ce84"
+          emissive="#c8a15a"
+          emissiveIntensity={0.55}
+          metalness={0.95}
+          roughness={0.15}
         />
       </mesh>
+      <mesh ref={innerRing}>
+        <torusGeometry args={[2.25, 0.02, 12, 100]} />
+        <meshStandardMaterial
+          color="#70dbad"
+          emissive="#2fb57c"
+          emissiveIntensity={0.6}
+          transparent
+          opacity={0.75}
+        />
+      </mesh>
+
+      {/* 5 Orbiting sector beacons */}
+      {sectorNodes.map((pos, idx) => (
+        <Float key={idx} speed={2.2} floatIntensity={0.35}>
+          <mesh position={pos}>
+            <sphereGeometry args={[0.1, 16, 16]} />
+            <meshStandardMaterial
+              color="#ffe9b5"
+              emissive="#e6b655"
+              emissiveIntensity={1.8}
+            />
+          </mesh>
+        </Float>
+      ))}
     </group>
   );
 }
@@ -94,22 +120,23 @@ export default function AmbientMonolith3D() {
 
   if (!supported) {
     return (
-      <div className="h-[320px] w-full rounded-sm border border-[#C8A15A]/30 bg-[#052319]" />
+      <div className="h-[380px] w-full rounded-sm border border-[#C8A15A]/40 bg-[#052319]" />
     );
   }
 
   return (
-    <div className="relative h-[340px] w-full overflow-hidden rounded-sm border border-[#C8A15A]/35 bg-[#052319] shadow-2xl">
-      <div className="pointer-events-none absolute inset-3 border border-[#C8A15A]/20" />
-      <Canvas camera={{ position: [0, 0.2, 5.2], fov: 42 }} dpr={[1, 1.75]}>
-        <ambientLight intensity={0.65} color="#d9eee5" />
-        <directionalLight position={[4, 5, 4]} intensity={2.0} color="#f5dfab" />
-        <directionalLight position={[-4, -2, -2]} intensity={0.8} color="#2cb57d" />
-        <MonolithMesh />
+    <div className="relative h-[400px] w-full overflow-hidden rounded-sm border-2 border-[#C8A15A]/45 bg-[#052319] shadow-[0_28px_65px_-20px_rgba(5,35,25,0.6)] cursor-grab active:cursor-grabbing">
+      <div className="pointer-events-none absolute inset-3 border border-[#C8A15A]/25" />
+      <Canvas camera={{ position: [0, 0.8, 5.4], fov: 42 }} dpr={[1, 2]}>
+        <ambientLight intensity={0.7} color="#e2f2ea" />
+        <directionalLight position={[5, 6, 5]} intensity={2.4} color="#ffe7b3" />
+        <directionalLight position={[-5, -2, -3]} intensity={1.1} color="#34b383" />
+        <ArchitecturalPavilion />
+        <OrbitControls enableZoom={false} enablePan={false} autoRotate autoRotateSpeed={1.2} />
       </Canvas>
-      <div className="pointer-events-none absolute bottom-4 inset-x-0 text-center">
-        <span className="inline-block border border-[#C8A15A]/40 bg-[#052319]/85 px-4 py-1 text-[10px] tracking-[0.26em] text-[#E2C890] uppercase backdrop-blur-sm">
-          ECHOPOWERGY • DOHA
+      <div className="pointer-events-none absolute bottom-4 inset-x-0 flex justify-center">
+        <span className="border border-[#C8A15A]/55 bg-[#052319]/90 px-4 py-1 text-[10px] font-medium tracking-[0.22em] text-[#F0CE84] uppercase backdrop-blur-sm">
+          3D • Drag to Rotate • 5 Sectors
         </span>
       </div>
     </div>

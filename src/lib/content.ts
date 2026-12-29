@@ -61,7 +61,6 @@ export const UI_COPY = {
     clients: { en: "Clients", ar: "العملاء" },
     careers: { en: "Careers", ar: "الوظائف" },
     contact: { en: "Quote", ar: "طلب عرض" },
-    admin: { en: "Portal", ar: "البوابة" },
   },
   hero: {
     eyebrow: { en: "EST. DOHA, STATE OF QATAR", ar: "الدوحة، دولة قطر" },
