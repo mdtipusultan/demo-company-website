@@ -38,7 +38,8 @@ import {
   type ServiceItem,
 } from "@/lib/content";
 import TiltCard3D from "./TiltCard3D";
-import { ClassicalReveal, BrassDivider, AnimatedCounter, CLASSICAL_EASE } from "./ClassicalMotion";
+import CompetitorEdgeSections from "./CompetitorEdgeSections";
+import { ClassicalReveal, BrassDivider, AnimatedCounter, ScrollProgressBrass, CLASSICAL_EASE } from "./ClassicalMotion";
 
 const DohaSkyline3D = dynamic(() => import("./DohaSkyline3D"), {
   ssr: false,
@@ -194,13 +195,15 @@ export default function EchoPowergySite() {
     { href: "#about", label: UI_COPY.nav.about[lang] },
     { href: "#services", label: UI_COPY.nav.services[lang] },
     { href: "#manpower", label: UI_COPY.nav.manpower[lang] },
-    { href: "#process", label: UI_COPY.nav.process[lang] },
-    { href: "#clients", label: UI_COPY.nav.clients[lang] },
+    { href: "#projects", label: UI_COPY.nav.projects[lang] },
+    { href: "#team", label: UI_COPY.nav.team[lang] },
+    { href: "#faq", label: UI_COPY.nav.faq[lang] },
     { href: "#careers", label: UI_COPY.nav.careers[lang] },
   ];
 
   return (
     <div className="min-h-screen bg-[#FAF8F3] text-[#1A231F] relative">
+      <ScrollProgressBrass />
       {/* ============================================================
           CLASSICAL NAVIGATION HEADER
          ============================================================ */}
@@ -859,6 +862,11 @@ export default function EchoPowergySite() {
       </section>
 
       {/* ============================================================
+          COMPETITOR-EDGE SECTIONS: PROJECTS, TEAM, TESTIMONIALS, FAQ, NEWS
+         ============================================================ */}
+      <CompetitorEdgeSections lang={lang} onQuoteClick={jumpToQuote} />
+
+      {/* ============================================================
           CAREERS & ONLINE CV PORTAL (PREMIUM)
          ============================================================ */}
       <section id="careers" className="bg-classical-grid py-24 sm:py-28">
@@ -1112,6 +1120,16 @@ export default function EchoPowergySite() {
                       </a>
                     </div>
                   </div>
+                </div>
+
+                {/* Embedded Doha Map */}
+                <div className="mt-8 overflow-hidden rounded-sm border border-[#C8A15A]/35 shadow-lg">
+                  <iframe
+                    title="ECHOPOWERGY Doha Office Location"
+                    src="https://maps.google.com/maps?q=Bin%20Dirham%20Plaza,%20B-Ring%20Road,%20Doha,%20Qatar&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                    className="h-44 w-full grayscale-[25%] contrast-[1.05]"
+                    loading="lazy"
+                  />
                 </div>
               </ClassicalReveal>
             </div>

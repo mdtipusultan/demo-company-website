@@ -57,8 +57,9 @@ export const UI_COPY = {
     about: { en: "Heritage", ar: "عن الشركة" },
     services: { en: "Services", ar: "الخدمات" },
     manpower: { en: "Manpower", ar: "القوى العاملة" },
-    process: { en: "Process", ar: "آلية العمل" },
-    clients: { en: "Clients", ar: "العملاء" },
+    projects: { en: "Projects", ar: "المشاريع" },
+    team: { en: "Leadership", ar: "القيادة" },
+    faq: { en: "FAQ", ar: "الأسئلة" },
     careers: { en: "Careers", ar: "الوظائف" },
     contact: { en: "Quote", ar: "طلب عرض" },
   },
@@ -182,7 +183,261 @@ export const UI_COPY = {
       ar: "شاركنا تفاصيل مشروعك أو عدد الكوادر المطلوبة وسيتواصل معك فريق العمليات لدينا بسرعة.",
     },
   },
+  projectsSection: {
+    eyebrow: { en: "SELECTED PORTFOLIO", ar: "أبرز المشاريع" },
+    title: { en: "Completed & Active Projects", ar: "مشاريعنا المنجزة والجارية" },
+    subtitle: {
+      en: "Representative deployments across Doha, Lusail, and The Pearl demonstrating our contracting and workforce standards.",
+      ar: "نماذج من مشاريعنا في الدوحة ولوسيل واللؤلؤة والتي تعكس معاييرنا في المقاولات وتوفير القوى العاملة.",
+    },
+  },
+  teamSection: {
+    eyebrow: { en: "EXECUTIVE LEADERSHIP", ar: "القيادة التنفيذية" },
+    title: { en: "Guided by Experienced Stewardship", ar: "قيادة ذات خبرة راسخة" },
+    subtitle: {
+      en: "Hands-on operational leadership ensuring accountability, rapid mobilization, and lasting client relationships.",
+      ar: "قيادة تنفيذية مباشرة تضمن المساءلة وسرعة التعبئة وبناء شراكات طويلة الأمد.",
+    },
+  },
+  testimonialsSection: {
+    eyebrow: { en: "CLIENT ENDORSEMENTS", ar: "آراء العملاء" },
+    title: { en: "What Our Partners Say", ar: "ماذا يقول شركاؤنا" },
+  },
+  faqSection: {
+    eyebrow: { en: "COMMON INQUIRIES", ar: "الأسئلة الشائعة" },
+    title: { en: "Frequently Asked Questions", ar: "إجابات على أبرز الاستفسارات" },
+    subtitle: {
+      en: "Clear answers regarding mobilization timelines, licensing, Qatar labor law compliance, and contract terms.",
+      ar: "إجابات واضحة حول سرعة توفير الكوادر والترخيص والامتثال لقوانين العمل القطرية وشروط التعاقد.",
+    },
+  },
+  newsSection: {
+    eyebrow: { en: "INSIGHTS & UPDATES", ar: "الأخبار والرؤى" },
+    title: { en: "Latest News & Briefings", ar: "أحدث الأخبار والمقالات" },
+  },
 };
+
+export interface ProjectItem {
+  id: string;
+  category: "commercial" | "industrial" | "hospitality" | "interior";
+  categoryLabel: { en: string; ar: string };
+  title: { en: string; ar: string };
+  location: { en: string; ar: string };
+  scope: { en: string; ar: string };
+  workforce: string;
+  year: string;
+  numeral: string;
+}
+
+export const PROJECTS: ProjectItem[] = [
+  {
+    id: "lusail-mep",
+    category: "industrial",
+    categoryLabel: { en: "Industrial & MEP", ar: "الصناعة والكهروميكانيك" },
+    title: { en: "Lusail District Mechanical & Piping", ar: "الأعمال الميكانيكية والأنابيب – لوسيل" },
+    location: { en: "Lusail City, Qatar", ar: "مدينة لوسيل، قطر" },
+    scope: { en: "6G welding teams, pipe fitters, riggers & HVAC ducting support.", ar: "فرق لحام 6G وفنيي أنابيب وريجر ودعم التكييف." },
+    workforce: "45+ Staff",
+    year: "2026",
+    numeral: "I",
+  },
+  {
+    id: "westbay-fitout",
+    category: "interior",
+    categoryLabel: { en: "Interior Fit-Out", ar: "التشطيبات الداخلية" },
+    title: { en: "West Bay Executive Tower Interiors", ar: "تشطيبات برج تنفيذي – الخليج الغربي" },
+    location: { en: "West Bay, Doha", ar: "الخليج الغربي، الدوحة" },
+    scope: { en: "Gypsum installations, finishing carpentry, ELV electrical & painting.", ar: "أعمال جبس ونجارة تشطيبات وتيار خفيف ودهان." },
+    workforce: "30+ Staff",
+    year: "2026",
+    numeral: "II",
+  },
+  {
+    id: "pearl-hospitality",
+    category: "hospitality",
+    categoryLabel: { en: "Hospitality", ar: "الضيافة" },
+    title: { en: "The Pearl Waterfront Hospitality Ops", ar: "عمليات الضيافة – اللؤلؤة" },
+    location: { en: "The Pearl-Qatar", ar: "اللؤلؤة، قطر" },
+    scope: { en: "Trained waiters, baristas, housekeeping & front-office teams.", ar: "نُدُل وباريستا وفرق تدبير منزلي واستقبال." },
+    workforce: "60+ Staff",
+    year: "2025",
+    numeral: "III",
+  },
+  {
+    id: "doha-civil",
+    category: "commercial",
+    categoryLabel: { en: "Commercial Civil", ar: "الإنشاءات التجارية" },
+    title: { en: "Doha Commercial Complex Expansion", ar: "توسعة مجمع تجاري – الدوحة" },
+    location: { en: "B-Ring Road, Doha", ar: "الطريق الدائري الثاني، الدوحة" },
+    scope: { en: "Civil masonry, shuttering carpentry, steel fixing & safety oversight.", ar: "أعمال بناء ونجارة مسلح وحدادة وإشراف سلامة." },
+    workforce: "50+ Staff",
+    year: "2025",
+    numeral: "IV",
+  },
+];
+
+export interface LeaderItem {
+  monogram: string;
+  name: { en: string; ar: string };
+  role: { en: string; ar: string };
+  bio: { en: string; ar: string };
+}
+
+export const LEADERSHIP_TEAM: LeaderItem[] = [
+  {
+    monogram: "MD",
+    name: { en: "Managing Director", ar: "المدير العام" },
+    role: { en: "Executive Strategy & Partnerships", ar: "الاستراتيجية والشراكات التنفيذية" },
+    bio: {
+      en: "Leads ECHOPOWERGY's strategic growth across Qatar's construction, MEP, and corporate sectors. (Replace with actual MD name & photo)",
+      ar: "يقود النمو الاستراتيجي لشركة إيكوباورجي في قطاعات البناء والشركات في قطر.",
+    },
+  },
+  {
+    monogram: "CE",
+    name: { en: "Chief Executive Officer", ar: "الرئيس التنفيذي" },
+    role: { en: "Operations & Client Governance", ar: "العمليات وحوكمة العملاء" },
+    bio: {
+      en: "Oversees contracting standards, labor compliance, and executive client relationships. (Replace with actual CEO name & photo)",
+      ar: "يشرف على معايير المقاولات والامتثال وعلاقات العملاء التنفيذية.",
+    },
+  },
+  {
+    monogram: "GM",
+    name: { en: "General Manager", ar: "المدير التنفيذي للعمليات" },
+    role: { en: "Manpower Mobilization & HSE", ar: "تعبئة القوى العاملة والسلامة" },
+    bio: {
+      en: "Directs recruitment screening, rapid site deployment, and continuous QA/safety supervision. (Replace with actual GM name & photo)",
+      ar: "يدير الفرز الفني والانتشار السريع والإشراف المستمر على الجودة والسلامة.",
+    },
+  },
+];
+
+export interface TestimonialItem {
+  quote: { en: string; ar: string };
+  author: { en: string; ar: string };
+  role: { en: string; ar: string };
+  company: string;
+}
+
+export const TESTIMONIALS: TestimonialItem[] = [
+  {
+    quote: {
+      en: "ECHOPOWERGY mobilized certified 6G welders and pipe fitters within tight project timelines. Their on-site supervision and safety compliance stood out immediately.",
+      ar: "وفرت إيكوباورجي لحامين 6G وفنيي أنابيب معتمدين ضمن جدول زمني ضيق وبمستوى ممتاز من السلامة والإشراف.",
+    },
+    author: { en: "Project Manager", ar: "مدير مشروع" },
+    role: { en: "MEP Division", ar: "قسم الكهروميكانيك" },
+    company: "Doha Contracting Partner",
+  },
+  {
+    quote: {
+      en: "From initial consultation through monthly timesheets, their communication is transparent and responsive. A reliable workforce partner for our commercial sites.",
+      ar: "منذ الاستشارة الأولى وحتى تقارير الحضور الشهرية، يتميز تواصلهم بالشفافية والسرعة في الاستجابة.",
+    },
+    author: { en: "Operations Lead", ar: "رئيس العمليات" },
+    role: { en: "Civil Construction", ar: "البناء المدني" },
+    company: "Lusail Development Project",
+  },
+  {
+    quote: {
+      en: "Their hospitality teams arrived well-groomed, punctual, and ready for high-standard guest service across our corporate lounges.",
+      ar: "وصلت فرق الضيافة الخاصة بهم بمظهر احترافي والتزام تام وجاهزية عالية لخدمة ضيوفنا.",
+    },
+    author: { en: "HR & Facilities Head", ar: "مدير الموارد البشرية والمرافق" },
+    role: { en: "Hospitality Operations", ar: "عمليات الضيافة" },
+    company: "The Pearl Hospitality Client",
+  },
+];
+
+export interface FaqItem {
+  q: { en: string; ar: string };
+  a: { en: string; ar: string };
+}
+
+export const FAQS: FaqItem[] = [
+  {
+    q: { en: "How quickly can ECHOPOWERGY mobilize manpower in Qatar?", ar: "ما مدى سرعة توفير القوى العاملة في قطر؟" },
+    a: {
+      en: "Depending on the trade and headcount, vetted local skilled, hospitality, and support teams can be mobilized rapidly across Doha, Lusail, and industrial zones following scope confirmation.",
+      ar: "حسب التخصص والعدد المطلوب، يمكننا توفير فرق العمل الماهرة والضيافة والدعم بسرعة في الدوحة ولوسيل والمناطق الصناعية.",
+    },
+  },
+  {
+    q: { en: "Are all supplied workers compliant with Qatar labor laws and safety rules?", ar: "هل جميع العمال ملتزمون بقوانين العمل والسلامة القطرية؟" },
+    a: {
+      en: "Yes. ECHOPOWERGY operates in full compliance with Qatar labor regulations. Every deployed worker undergoes safety orientation, carries proper documentation, and uses mandatory PPE.",
+      ar: "نعم، نلتزم بالكامل بلوائح العمل القطرية، ويخضع كل عامل للتدريب على السلامة وارتداء معدات الحماية الشخصية.",
+    },
+  },
+  {
+    q: { en: "Do you offer free quotations and flexible contract durations?", ar: "هل تقدمون عروض أسعار مجانية وعقوداً مرنة؟" },
+    a: {
+      en: "Yes. We provide transparent, no-obligation quotations tailored to short-term, peak-season, or long-term project contracts.",
+      ar: "نعم، نقدم عروض أسعار شفافة ومجانية تناسب العقود قصيرة أو طويلة الأجل.",
+    },
+  },
+  {
+    q: { en: "What contracting services do you handle beyond manpower supply?", ar: "ما هي خدمات المقاولات التي تقدمونها بجانب القوى العاملة؟" },
+    a: {
+      en: "We deliver civil construction, mechanical systems (HVAC & piping), general contracting, interior fit-out, ELV electrical support, renovation, maintenance, and facility operations.",
+      ar: "نقدم البناء المدني والأنظمة الميكانيكية والمقاولات العامة والتشطيبات الداخلية وأعمال التيار الخفيف والصيانة وإدارة المرافق.",
+    },
+  },
+  {
+    q: { en: "Do you provide worker replacement guarantees if needed?", ar: "هل توفرون ضمان استبدال للكوادر عند الحاجة؟" },
+    a: {
+      en: "Yes. Our hands-on supervision and account desk coordinate prompt replacements if a worker's performance or availability does not match project requirements.",
+      ar: "نعم، يقوم فريق الإشراف بتنسيق استبدال سريع في حال عدم تطابق الأداء مع متطلبات المشروع.",
+    },
+  },
+];
+
+export interface NewsItem {
+  date: { en: string; ar: string };
+  tag: { en: string; ar: string };
+  title: { en: string; ar: string };
+  excerpt: { en: string; ar: string };
+}
+
+export const NEWS_ITEMS: NewsItem[] = [
+  {
+    date: { en: "DEC 2026", ar: "ديسمبر ٢٠٢٦" },
+    tag: { en: "Hospitality & Events", ar: "الضيافة والفعاليات" },
+    title: {
+      en: "Rapid Event & Hospitality Staffing Readiness Across Doha",
+      ar: "جاهزية سريعة لتوفير كوادر الضيافة والفعاليات في الدوحة",
+    },
+    excerpt: {
+      en: "Dedicated teams of waiters, baristas, housekeeping staff, and stewards pre-screened for Qatar's corporate and seasonal events.",
+      ar: "فرق متخصصة من المضيفين والباريستا والتدبير المنزلي جاهزة للفعاليات الكبرى.",
+    },
+  },
+  {
+    date: { en: "NOV 2026", ar: "نوفمبر ٢٠٢٦" },
+    tag: { en: "MEP & ELV", ar: "الكهروميكانيك والتيار الخفيف" },
+    title: {
+      en: "Specialized ELV Electricians & 6G Welders On Demand",
+      ar: "كهربائيون متخصصون في التيار الخفيف ولحامون 6G عند الطلب",
+    },
+    excerpt: {
+      en: "Expanding our trade-tested technical roster to support commercial towers, data cabling, HVAC installations, and industrial piping.",
+      ar: "توسيع قاعدة الفنيين المختبرين لدعم الأبراج التجارية وشبكات التكييف والأنابيب الصناعية.",
+    },
+  },
+  {
+    date: { en: "OCT 2026", ar: "أكتوبر ٢٠٢٦" },
+    tag: { en: "HSE Standards", ar: "معايير السلامة" },
+    title: {
+      en: "Strengthening Safety Induction & PPE Compliance on Every Site",
+      ar: "تعزيز برامج السلامة والالتزام بمعدات الحماية في كل موقع",
+    },
+    excerpt: {
+      en: "Refreshed site-readiness checklists and continuous foreman supervision ensuring zero compromise on worker well-being.",
+      ar: "قوائم فحص محدثة وإشراف ميداني مستمر لضمان أعلى مستويات سلامة العاملين.",
+    },
+  },
+];
 
 export const SERVICES: ServiceItem[] = [
   {
